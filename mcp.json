@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "zendt": {
+      "url": "https://agents.zendtpayments.in/mcp"
+    }
+  }
+}

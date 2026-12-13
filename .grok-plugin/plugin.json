@@ -1,0 +1,20 @@
+{
+  "name": "zendt",
+  "version": "1.0.0",
+  "description": "See your Zendt invoices, payment links and payments, and prepare new invoices and payment links that you approve in the Zendt app.",
+  "author": {
+    "name": "Zendt Payments Private Limited",
+    "url": "https://www.zendtpayments.com"
+  },
+  "homepage": "https://www.zendtpayments.com/ai-assistants",
+  "license": "MIT",
+  "keywords": [
+    "zendt",
+    "zendt payments",
+    "zendt invoice",
+    "zendt payment link",
+    "mcp"
+  ],
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/zendt-team/zendt-plugin"
+}
