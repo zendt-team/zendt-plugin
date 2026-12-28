@@ -1,0 +1,17 @@
+{
+  "name": "zendt",
+  "description": "Plugins from Zendt",
+  "owner": {
+    "name": "Zendt Payments Private Limited",
+    "url": "https://www.zendtpayments.com"
+  },
+  "plugins": [
+    {
+      "name": "zendt-api",
+      "source": "./plugins/zendt-api",
+      "description": "Write, test and check code that calls the Zendt API, in your own stack, with plain HTTP and no client library.",
+      "homepage": "https://www.zendtpayments.com/developers",
+      "category": "development"
+    }
+  ]
+}

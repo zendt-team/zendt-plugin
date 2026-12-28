@@ -1,4 +1,13 @@
-# Zendt plugin for Grok Build and Cursor
+# Zendt plugins
+
+This repository holds two plugins from Zendt.
+
+| Plugin | For whom | What it holds |
+|---|---|---|
+| `zendt` (this folder) | A seller who uses Zendt | One remote MCP server that connects Grok Build or Cursor to the seller's Zendt account |
+| [`zendt-api`](plugins/zendt-api) | A developer who calls the Zendt API | One skill for coding agents. Install in Claude Code: `claude plugin marketplace add zendt-team/zendt-plugin`, then `claude plugin install zendt-api@zendt` |
+
+## Zendt plugin for Grok Build and Cursor
 
 Zendt is a payments account for freelancers and exporters in India. Clients in other countries pay
 them by invoice, payment link or global account. They receive rupees in their own bank account

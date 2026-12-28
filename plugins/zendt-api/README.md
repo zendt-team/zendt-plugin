@@ -1,0 +1,33 @@
+# Zendt API plugin
+
+This plugin is for developers who connect their own server to the Zendt API. It holds one skill.
+The skill tells a coding agent how to write a correct integration in your own stack, with plain
+HTTP and no client library: keys, payment links, webhooks and their signature check, test mode and
+go-live.
+
+- `skills/zendt-api/SKILL.md`: the skill. It is the same file as
+  https://www.zendtpayments.com/developers/skill/zendt-api/SKILL.md
+
+The plugin has no script, no hook, no server and no key. It cannot see a Zendt account.
+
+Docs: https://www.zendtpayments.com/developers
+
+## Install
+
+Claude Code:
+
+```
+claude plugin marketplace add zendt-team/zendt-plugin
+claude plugin install zendt-api@zendt
+```
+
+Other coding agents: copy `skills/zendt-api/SKILL.md` into the folder where your agent reads
+skills or rules.
+
+## Update or remove
+
+```
+claude plugin marketplace update zendt
+claude plugin update zendt-api@zendt
+claude plugin uninstall zendt-api@zendt
+```
