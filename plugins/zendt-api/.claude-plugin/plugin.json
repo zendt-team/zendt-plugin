@@ -1,5 +1,6 @@
 {
   "name": "zendt-api",
+  "version": "1.0.0",
   "description": "Write, test and check code that calls the Zendt API, in your own stack, with plain HTTP and no client library.",
   "author": {
     "name": "Zendt Payments Private Limited",
