@@ -1,14 +1,17 @@
 # Zendt API plugin
 
-This plugin is for developers who connect their own server to the Zendt API. It holds one skill.
-The skill tells a coding agent how to write a correct integration in your own stack, with plain
+This plugin is for developers who connect their own server to the Zendt API. It holds one skill
+and one read-only connection to the Zendt API docs. The skill tells a coding agent how to write a correct integration in your own stack, with plain
 HTTP and no client library: keys, payment links, webhooks and their signature check, test mode and
 go-live.
 
 - `skills/zendt-api/SKILL.md`: the skill. It is the same file as
   https://www.zendtpayments.com/developers/skill/zendt-api/SKILL.md
+- `.mcp.json`: the docs connector `zendt-docs` at https://www.zendtpayments.com/developers/mcp.
+  It has three tools that search and read the public API docs. It needs no sign-in.
 
-The plugin has no script, no hook, no server and no key. It cannot see a Zendt account.
+The plugin has no script, no hook and no key. It cannot see a Zendt account: the docs connector
+reads public documentation only.
 
 Docs: https://www.zendtpayments.com/developers
 
