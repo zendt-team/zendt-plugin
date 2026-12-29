@@ -9,7 +9,7 @@
     {
       "name": "zendt-api",
       "source": "./plugins/zendt-api",
-      "description": "Write, test and check code that calls the Zendt API, in your own stack, with plain HTTP and no client library.",
+      "description": "Write, test and check code that calls the Zendt API, in your own stack, with plain HTTP and no client library: the Zendt API skill, and a read-only connection to the current API docs.",
       "homepage": "https://www.zendtpayments.com/developers",
       "category": "development"
     }

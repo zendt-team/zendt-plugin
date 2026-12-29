@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "zendt-docs": {
+      "type": "http",
+      "url": "https://www.zendtpayments.com/developers/mcp"
+    }
+  }
+}

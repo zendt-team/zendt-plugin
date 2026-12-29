@@ -45,7 +45,7 @@ comes from the Zendt API guide. Do not guess behaviour that this file or the gui
   key after go-live) and sends `Authorization: Bearer <key>`. Never put a key in browser code, mobile code, the
   repository or the logs. The webhook signing secret is in `ZENDT_WEBHOOK_SECRET`.
 - No client library and no new dependency. Use the stack's built-in HTTP client: `fetch` (Node.js 18 or later),
-  `urllib.request` (Python), the curl extension (PHP), `java.net.http` (Java), `net/http` (Go), `HttpClient` (C#).
+  `urllib.request` (Python), the curl extension (PHP), `java.net.http` (Java and Kotlin), `net/http` (Go), `HttpClient` (C#).
 - Send an `Idempotency-Key` on every `POST`: a new UUID per operation, the same one on a retry of that operation.
   Never reuse a key on another call: another body, method or path answers `409 IDEMPOTENCY_KEY_REUSED`.
 - Text fields take visible text only: no control or hidden characters (zero-width, direction marks), and at least one
