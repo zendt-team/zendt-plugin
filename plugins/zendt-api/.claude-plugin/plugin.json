@@ -1,12 +1,13 @@
 {
   "name": "zendt-api",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Write, test and check code that calls the Zendt API, in your own stack, with plain HTTP and no client library: the Zendt API skill, and a read-only connection to the current API docs.",
   "author": {
     "name": "Zendt Payments Private Limited",
     "url": "https://www.zendtpayments.com"
   },
   "homepage": "https://www.zendtpayments.com/developers",
+  "privacyPolicyUrl": "https://www.zendtpayments.com/privacy",
   "repository": "https://github.com/zendt-team/zendt-plugin",
   "license": "MIT",
   "keywords": [
