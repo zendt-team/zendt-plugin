@@ -13,6 +13,10 @@ go-live.
 The plugin has no script, no hook and no key. It cannot see a Zendt account: the docs connector
 reads public documentation only.
 
+Data: the docs connector sends your agent's search words and the names of the pages it reads to
+www.zendtpayments.com. The plugin sends nothing else. Privacy policy:
+https://www.zendtpayments.com/privacy
+
 Docs: https://www.zendtpayments.com/developers
 
 ## Install
