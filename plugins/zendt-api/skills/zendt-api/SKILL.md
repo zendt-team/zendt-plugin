@@ -30,7 +30,7 @@ comes from the Zendt API guide. Do not guess behaviour that this file or the gui
 | Read payments, attach the invoice of a transfer, global accounts, FIRA / FIRC documents | [Payments and documents](#payments-and-documents) |
 | Receive webhooks: signature check, retries, duplicates, test event, replay | [Webhooks](#webhooks) |
 | Read events with no webhook address | [Events without webhooks](#events-without-webhooks) |
-| Test keys, test payments and transfers, the quickstart script | [Test mode](#test-mode) |
+| Test keys, test payments and transfers | [Test mode](#test-mode) |
 | Marketplace: add freelancers, send their KYC, the hosted onboarding page | [Marketplace: freelancer onboarding](#marketplace-freelancer-onboarding) |
 | Marketplace: links, payments and documents for a freelancer | [Marketplace: payments for a freelancer](#marketplace-payments-for-a-freelancer) |
 | Errors, request ids, idempotency, retries, pagination, rate limits | [Errors and request ids](#errors-and-request-ids) |
@@ -45,7 +45,7 @@ comes from the Zendt API guide. Do not guess behaviour that this file or the gui
   key after go-live) and sends `Authorization: Bearer <key>`. Never put a key in browser code, mobile code, the
   repository or the logs. The webhook signing secret is in `ZENDT_WEBHOOK_SECRET`.
 - No client library and no new dependency. Use the stack's built-in HTTP client: `fetch` (Node.js 18 or later),
-  `urllib.request` (Python), the curl extension (PHP), `java.net.http` (Java and Kotlin), `net/http` (Go), `HttpClient` (C#).
+  `urllib.request` (Python), the bundled HTTP extension (PHP), `java.net.http` (Java and Kotlin), `net/http` (Go), `HttpClient` (C#).
 - Send an `Idempotency-Key` on every `POST`: a new UUID per operation, the same one on a retry of that operation.
   Never reuse a key on another call: another body, method or path answers `409 IDEMPOTENCY_KEY_REUSED`.
 - Text fields take visible text only: no control or hidden characters (zero-width, direction marks), and at least one
@@ -58,9 +58,8 @@ comes from the Zendt API guide. Do not guess behaviour that this file or the gui
 - JSON bodies are strict: an unknown field answers `400 INVALID_REQUEST`. Amounts are JSON numbers in major units
   (`1500.50`). Do not do float arithmetic on money in the user's code.
 - Full docs: `https://www.zendtpayments.com/developers/llms-full.txt` (the whole guide as text, with samples in each
-  language), `https://www.zendtpayments.com/developers/openapi.json` (every endpoint and field), the Postman
-  collection `https://www.zendtpayments.com/developers/zendt-postman-collection.json` and the test-flow script
-  `https://www.zendtpayments.com/developers/zendt-quickstart.sh`.
+  language), `https://www.zendtpayments.com/developers/openapi.json` (every endpoint and field) and the Postman
+  collection `https://www.zendtpayments.com/developers/zendt-postman-collection.json`.
 
 ## Getting started
 
@@ -84,7 +83,8 @@ Keys:
 - Rate limit: 600 requests a minute for each account and key mode (`429 RATE_LIMITED`). Uploads: 60 an hour. One IP
   address can send at most 1,200 requests a minute to Zendt, for all its requests (`429 RATE_LIMITED`).
 
-The first call: `curl "https://api.zendtpayments.in/marketplace/v1/events?limit=1" -H "Authorization: Bearer $ZENDT_API_KEY"`.
+The first call: `GET /events?limit=1` with the header `Authorization: Bearer YOUR_API_KEY`. Load the real key from an
+environment variable. Never write it out or ask for it in chat.
 A key problem of any kind answers `401 UNAUTHENTICATED`.
 
 Read more: https://www.zendtpayments.com/developers/overview
@@ -95,9 +95,11 @@ Every payment link carries an invoice: an uploaded file, or invoice fields. Neve
 Neither: `400 INVOICE_REQUIRED`.
 
 1. Upload the file (PDF, JPG, PNG or HEIC, at most 5 MB). Keep the file `id`.
-   `curl https://api.zendtpayments.in/marketplace/v1/files -H "Authorization: Bearer $ZENDT_API_KEY" -H "Idempotency-Key: $(uuidgen)" -F "file=@invoice.pdf;type=application/pdf"`
+   `POST /files` as multipart form data: one part named `file` that holds the PDF, with the type `application/pdf`.
+   Send the `Authorization` header and a new `Idempotency-Key`.
 2. Create the link. Send `payment_url` from the answer to the payer.
-   `curl https://api.zendtpayments.in/marketplace/v1/payment-links -H "Authorization: Bearer $ZENDT_API_KEY" -H "Idempotency-Key: $(uuidgen)" -H "Content-Type: application/json" -d '{"reference_id":"inv_1042","amount":1500.50,"currency":"INR","customer":{"name":"Ada Labs","country":"India","city":"Bengaluru","zip_code":"560001"},"invoice_file_id":"file_8c1d2e3f4a5b6c7d8e9f0a1b"}'`
+   `POST /payment-links` with `Content-Type: application/json`, a new `Idempotency-Key` and this body:
+   `{"reference_id":"inv_1042","amount":1500.50,"currency":"INR","customer":{"name":"Ada Labs","country":"India","city":"Bengaluru","zip_code":"560001"},"invoice_file_id":"file_8c1d2e3f4a5b6c7d8e9f0a1b"}`
 
 Fields of the create:
 
@@ -163,7 +165,8 @@ The invoice of a transfer. A transfer into a global account is not paid out unti
 `invoice.status`: `required` (attach one), `needs_fix` (attach a corrected one), `in_review`, `accepted`,
 `not_required`. Attach: upload the PDF with `POST /files`, then
 
-`curl https://api.zendtpayments.in/marketplace/v1/payments/{id}/invoice -H "Authorization: Bearer $ZENDT_API_KEY" -H "Idempotency-Key: $(uuidgen)" -H "Content-Type: application/json" -d '{"invoice_file_id":"file_9c1b7d3e5f60718293a4b5c6","invoice_number":"AG-2026-118","invoice_date":"2026-12-06","purpose_code":"P0802"}'`
+`POST /payments/{id}/invoice` with `Content-Type: application/json`, a new `Idempotency-Key` and this body:
+`{"invoice_file_id":"file_9c1b7d3e5f60718293a4b5c6","invoice_number":"AG-2026-118","invoice_date":"2026-12-06","purpose_code":"P0802"}`
 
 - `purpose_code`: use `invoice.required_purpose_code` when it is set. `invoice_number`: not `ZND-...`. No amount.
 - No event comes when the invoice is accepted or refused. Read `GET /payments/{id}`.
@@ -253,9 +256,6 @@ Triggers (test key only, else `403 TEST_MODE_ONLY`; each with an `Idempotency-Ke
 | `POST /test/payment-links/{id}/fail` | A `failed` payment, `payment.failed` |
 | `POST /test/transfers` `{ "currency": "USD", "amount": 2400 }` | `transfer.received` and `transfer.invoice_required` |
 | `POST /test/payments/{id}/invoice/accept` or `/reject` | `invoice.status` `accepted` or `needs_fix` |
-
-The script `zendt-quickstart.sh` runs the test flow with `sh` and `curl` only. It reads `ZENDT_API_KEY` and accepts
-only a key that starts with `zk_test_`.
 
 Test mode does not check: approval of the account, the payer fields a live link needs, the invoice content and the
 seller's invoice rules. So a test pass does not prove a live pass.
