@@ -40,12 +40,15 @@ comes from the Zendt API guide. Do not guess behaviour that this file or the gui
 
 ## Shared conventions
 
-- Base URL: `https://api.zendtpayments.in/marketplace/v1`. Live and test keys use the same base URL. The key sets the mode.
+- Base URL: HTTPS, host `api.zendtpayments.in`, base path `/marketplace/v1`. Each path in this file goes after the base
+  path: `GET /events` is a `GET` of `/marketplace/v1/events` on that host. Live and test keys use the same base URL.
+  The key sets the mode.
 - The server reads the key from the environment variable `ZENDT_API_KEY` (a `zk_test_` key while you build, the live
   key after go-live) and sends `Authorization: Bearer <key>`. Never put a key in browser code, mobile code, the
   repository or the logs. The webhook signing secret is in `ZENDT_WEBHOOK_SECRET`.
 - No client library and no new dependency. Use the stack's built-in HTTP client: `fetch` (Node.js 18 or later),
-  `urllib.request` (Python), the bundled HTTP extension (PHP), `java.net.http` (Java and Kotlin), `net/http` (Go), `HttpClient` (C#).
+  `urllib.request` (Python), the bundled HTTP extension (PHP), the JDK's own `HttpClient`
+  (Java and Kotlin), `net/http` (Go), `HttpClient` (C#).
 - Send an `Idempotency-Key` on every `POST`: a new UUID per operation, the same one on a retry of that operation.
   Never reuse a key on another call: another body, method or path answers `409 IDEMPOTENCY_KEY_REUSED`.
 - Text fields take visible text only: no control or hidden characters (zero-width, direction marks), and at least one
@@ -57,9 +60,8 @@ comes from the Zendt API guide. Do not guess behaviour that this file or the gui
   `error.request_id` (or the `x-request-id` header).
 - JSON bodies are strict: an unknown field answers `400 INVALID_REQUEST`. Amounts are JSON numbers in major units
   (`1500.50`). Do not do float arithmetic on money in the user's code.
-- Full docs: `https://www.zendtpayments.com/developers/llms-full.txt` (the whole guide as text, with samples in each
-  language), `https://www.zendtpayments.com/developers/openapi.json` (every endpoint and field) and the Postman
-  collection `https://www.zendtpayments.com/developers/zendt-postman-collection.json`.
+
+The docs connector `zendt-docs` gives the current docs: give it a page name from a "Read more" line, or the method and path of a call.
 
 ## Getting started
 
@@ -87,7 +89,7 @@ The first call: `GET /events?limit=1` with the header `Authorization: Bearer YOU
 environment variable. Never write it out or ask for it in chat.
 A key problem of any kind answers `401 UNAUTHENTICATED`.
 
-Read more: https://www.zendtpayments.com/developers/overview
+Read more: docs page `overview`
 
 ## Payment links
 
@@ -95,7 +97,8 @@ Every payment link carries an invoice: an uploaded file, or invoice fields. Neve
 Neither: `400 INVOICE_REQUIRED`.
 
 1. Upload the file (PDF, JPG, PNG or HEIC, at most 5 MB). Keep the file `id`.
-   `POST /files` as multipart form data: one part named `file` that holds the PDF, with the type `application/pdf`.
+   `POST /files` as multipart form data: one part named `file` that holds the PDF, with a file name and the
+   type `application/pdf`.
    Send the `Authorization` header and a new `Idempotency-Key`.
 2. Create the link. Send `payment_url` from the answer to the payer.
    `POST /payment-links` with `Content-Type: application/json`, a new `Idempotency-Key` and this body:
@@ -119,7 +122,7 @@ The answer: `201 Created`, a link with `status` `active` and `payment_url`. Send
 Invoice fields (own account track only). Send `invoice` in place of `invoice_file_id`. Zendt makes the invoice with
 the next number in the seller's series, from the seller's Zendt profile.
 
-- `customer.email` and `customer.phone` are required. `amount` is optional: Zendt calculates the total from the items
+- `email` and `phone` in `customer` are required. `amount` is optional: Zendt calculates the total from the items
   and the GST. A sent `amount` that is not the total answers `400 AMOUNT_MISMATCH` with `expected_amount`.
 - `invoice`: `client { address, gstin?, company? }`, `items[]` (1 to 50) `{ description, details, rate, quantity,
   sac_code? }`, `notes?`, `gst_rate?`, `place_of_supply?`, `sac_code?`.
@@ -152,7 +155,7 @@ Read, list, cancel: `GET /payment-links/{id}`; `GET /payment-links` (`limit`, `s
 `reference_id`); `POST /payment-links/{id}/cancel` (an `Idempotency-Key`, no body). A link that is not `active` answers
 `409 ILLEGAL_STATUS_TRANSITION`. Link `status`: `active`, `paid`, `expired`, `cancelled`.
 
-Read more: https://www.zendtpayments.com/developers/payment-links and https://www.zendtpayments.com/developers/link-without-invoice-file
+Read more: docs pages `payment-links` and `link-without-invoice-file`
 
 ## Payments and documents
 
@@ -179,12 +182,12 @@ Global accounts: `GET /global-accounts` answers `{ "data": [...], "status" }`, n
 FIRA / FIRC: `GET /fira-documents`, `GET /fira-documents/{id}` and `GET /fira-documents/{id}/file` (PDF bytes: save
 them, do not parse them as JSON; errors are JSON).
 
-Read more: https://www.zendtpayments.com/developers/payments and https://www.zendtpayments.com/developers/fira-documents
+Read more: docs pages `payments` and `fira-documents`
 
 ## Webhooks
 
 The user sets the address in Zendt Business: one for live events, one for test events. Setting it shows the signing
-secret (`whsec_` and 64 hex characters) one time. The address must be `https://`, a domain name, with no user name or
+secret (`whsec_` and 64 hex characters) one time. The address must use HTTPS and a domain name, with no user name or
 password, and resolve only to public addresses. Zendt does not follow redirects.
 
 Zendt sends a `POST` with `{ "id", "type", "created_at", "mode", "data" }` and the headers `X-Event-Id`,
@@ -225,7 +228,7 @@ Test vector (turn off the 5-minute check for this test only):
 - Replay: `POST /events/{id}/replay` (an `Idempotency-Key`). Refused while `pending` (`409 EVENT_PENDING`) and after
   10 replays (`409 REPLAY_LIMIT_REACHED`).
 
-Read more: https://www.zendtpayments.com/developers/webhooks and https://www.zendtpayments.com/developers/webhooks-on-your-laptop
+Read more: docs pages `webhooks` and `webhooks-on-your-laptop`
 
 ## Events without webhooks
 
@@ -239,7 +242,7 @@ Zendt records every event; with no address, `delivery.status` is `no_endpoint`. 
 
 Read every 30 to 60 seconds. De-duplicate on the event `id`.
 
-Read more: https://www.zendtpayments.com/developers/without-a-webhook
+Read more: docs page `without-a-webhook`
 
 ## Test mode
 
@@ -260,7 +263,7 @@ Triggers (test key only, else `403 TEST_MODE_ONLY`; each with an `Idempotency-Ke
 Test mode does not check: approval of the account, the payer fields a live link needs, the invoice content and the
 seller's invoice rules. So a test pass does not prove a live pass.
 
-Read more: https://www.zendtpayments.com/developers/test-mode
+Read more: docs page `test-mode`
 
 ## Marketplace: freelancer onboarding
 
@@ -278,7 +281,7 @@ Zendt switches these endpoints on (`404 NOT_AVAILABLE` while off). Onboarding is
 Test key: a simulator answers (a PAN ending `F` is not verified; a bank account ending `0000` is not verified; the
 page code is `000000`). Decide with `POST /test/sub-merchants/{id}/approve` or `/reject`.
 
-Read more: https://www.zendtpayments.com/developers/freelancer-onboarding
+Read more: docs page `freelancer-onboarding`
 
 ## Marketplace: payments for a freelancer
 
@@ -292,7 +295,7 @@ The own-account calls work under `/sub-merchants/{id}/` (`files`, `payment-links
 - A `reference_id` is unique across all freelancers of the account. Zendt makes refunds; there is no refund endpoint.
 - Events carry `sub_merchant_id` and go to the marketplace's webhook address.
 
-Read more: https://www.zendtpayments.com/developers/freelancer-payments
+Read more: docs page `freelancer-payments`
 
 ## Errors and request ids
 
@@ -310,7 +313,7 @@ Every error: `{ "error": { "code", "message", "request_id", "action_required"?, 
 - Retry `429` and `5xx` after a wait with the same key.
 - Lists: `{ "data": [...], "has_more" }`, newest first, `limit` 1 to 100, `starting_after`.
 
-Read more: https://www.zendtpayments.com/developers/errors and https://www.zendtpayments.com/developers/idempotency
+Read more: docs pages `errors` and `idempotency`
 
 ## Validation and testing
 
@@ -341,7 +344,7 @@ Walk through each item with the user. The user changes the key; you never see th
 6. Each new `POST` has a new `Idempotency-Key`; a retry sends the same key.
 7. Duplicate events are skipped by event `id`.
 8. `validate_only` ran with the live key for each currency, and each refusal is fixed.
-9. INR links send `customer.country`, `customer.city` and `customer.zip_code`.
+9. INR links send `country`, `city` and `zip_code` in `customer`.
 10. Code decides on `error.code`, shows `action_required`, retries `429` and `5xx` with the same key.
 11. Logs keep the request id of each call.
 12. The user knows how to replace the live key: a new key stops the old one at once; put it on the servers at once
@@ -350,7 +353,7 @@ Walk through each item with the user. The user changes the key; you never see th
 
 Then: `ZENDT_API_KEY` holds the live key (the base URL does not change), and no production code calls `/test/...`.
 
-Read more: https://www.zendtpayments.com/developers/go-live-checklist
+Read more: docs page `go-live-checklist`
 
 ## Common mistakes
 
@@ -364,7 +367,7 @@ Read more: https://www.zendtpayments.com/developers/go-live-checklist
 | `400 GST_RATE_REQUIRED` | Invoice fields, GSTIN, INR, no rate. | Ask the user for the rate; `0` for no GST. |
 | Works with the test key, fails live | Test mode skips approval, payer and invoice checks. | `validate_only` with the live key. |
 | Signature never matches | Parsed JSON, the other mode's secret, or a cut secret. | Raw bytes, the full secret of that mode, the test vector. |
-| No deliveries | No address for the mode, `http://`, an IP address, a redirect. | Fix the address in Zendt Business. |
+| No deliveries | No address for the mode, plain HTTP, an IP address, a redirect. | Fix the address in Zendt Business. |
 | Events show `no_endpoint` | No webhook address for that key mode. | Set it, or poll `GET /events`. |
 | Deliveries failed while the server worked | Answer slower than 8 seconds, or not `2xx`. | Answer first, then work. |
 | No event after an invoice was accepted | Zendt sends none. | Read `GET /payments/{id}`. |
@@ -373,4 +376,4 @@ Read more: https://www.zendtpayments.com/developers/go-live-checklist
 | `400 INVALID_REQUEST` on a name or description | A control or hidden character, or no visible text. | Send the text without them. |
 | Events `failed` with no attempt | More than 1000 undelivered live events (200 test). | Fix the endpoint, then replay them. |
 
-Read more: https://www.zendtpayments.com/developers/errors
+Read more: docs page `errors`
